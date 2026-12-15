@@ -46,3 +46,10 @@ all still reference gpt-4o, gpt-4o-mini or gpt-4.1 outside tests and docs. OpenA
 Many of those references are registry entries, not defaults, so this shows exposure, not breakage.
 
 Tests: `npm test` (node:test, zero dependencies).
+
+## Want it checked for you?
+
+Before January 14 we run your real prompts and request settings through the replacement model and send back,
+within 48 hours, a pass/fail report per case, the latency and cost change, and the exact request changes
+that make it pass. [Open an issue titled "Migration check"](https://github.com/CrunchyJohnHaven/model-sunset/issues/new?title=Migration%20check)
+and say roughly how many prompts or features use a retiring model. You only pay if the report is delivered.
