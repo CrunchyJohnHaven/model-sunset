@@ -1,0 +1,302 @@
+{
+ "name": "support ticket routing",
+ "description": "A common pattern: a cheap model labels each incoming support ticket so it reaches the right queue. The app sends temperature 0 and a small token limit and expects the bare label. Prompt, tickets and labels written by us to match that pattern.",
+ "source": "representative workload written for this test (no third-party code)",
+ "system": "You are a support ticket router. Classify the customer's message into exactly one of these queues: billing, technical, account, shipping, refund, other. Respond with only the queue name in lowercase, nothing else.",
+ "user": "{{ticket}}",
+ "params": {
+  "temperature": 0,
+  "max_tokens": 10
+ },
+ "output": "text",
+ "inputs": [
+  {
+   "id": "t01",
+   "vars": {
+    "ticket": "I was charged twice for my subscription this month."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "billing"
+    }
+   ]
+  },
+  {
+   "id": "t02",
+   "vars": {
+    "ticket": "The app crashes every time I open the settings page on Android."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "technical"
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "vars": {
+    "ticket": "How do I change the email address on my profile?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "account"
+    }
+   ]
+  },
+  {
+   "id": "t04",
+   "vars": {
+    "ticket": "My package says delivered but it's not at my door."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "shipping"
+    }
+   ]
+  },
+  {
+   "id": "t05",
+   "vars": {
+    "ticket": "I'd like my money back for the order I cancelled yesterday."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "refund"
+    }
+   ]
+  },
+  {
+   "id": "t06",
+   "vars": {
+    "ticket": "Do you have a dark mode?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "other"
+    }
+   ]
+  },
+  {
+   "id": "t07",
+   "vars": {
+    "ticket": "Why did my invoice go up from $20 to $35?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "billing"
+    }
+   ]
+  },
+  {
+   "id": "t08",
+   "vars": {
+    "ticket": "I can't log in, it says my password is wrong even after resetting it."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "account"
+    }
+   ]
+  },
+  {
+   "id": "t09",
+   "vars": {
+    "ticket": "The export to CSV button gives a 500 error."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "technical"
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "vars": {
+    "ticket": "Can you ship to Canada?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "shipping"
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "vars": {
+    "ticket": "The jacket arrived torn, I want a full refund."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "refund"
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "vars": {
+    "ticket": "Please delete my account and all my data."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "account"
+    }
+   ]
+  },
+  {
+   "id": "t13",
+   "vars": {
+    "ticket": "My card was declined but I have plenty of funds."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "billing"
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "vars": {
+    "ticket": "Tracking number hasn't updated in 6 days."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "shipping"
+    }
+   ]
+  },
+  {
+   "id": "t15",
+   "vars": {
+    "ticket": "Sync between my laptop and phone stopped working after the update."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "technical"
+    }
+   ]
+  },
+  {
+   "id": "t16",
+   "vars": {
+    "ticket": "Are you hiring?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "other"
+    }
+   ]
+  },
+  {
+   "id": "t17",
+   "vars": {
+    "ticket": "I need a VAT invoice with my company name for last quarter."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "billing"
+    }
+   ]
+  },
+  {
+   "id": "t18",
+   "vars": {
+    "ticket": "Return window: can I still send back shoes bought 20 days ago and get refunded?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "refund"
+    }
+   ]
+  },
+  {
+   "id": "t19",
+   "vars": {
+    "ticket": "Two-factor codes never arrive by SMS so I'm locked out."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "account"
+    }
+   ]
+  },
+  {
+   "id": "t20",
+   "vars": {
+    "ticket": "The API returns 429 even though we're under our rate limit."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "technical"
+    }
+   ]
+  },
+  {
+   "id": "t21",
+   "vars": {
+    "ticket": "Order #5521 went to my old address, can you reroute it?"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "shipping"
+    }
+   ]
+  },
+  {
+   "id": "t22",
+   "vars": {
+    "ticket": "Love the product, just wanted to say thanks!"
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "other"
+    }
+   ]
+  },
+  {
+   "id": "t23",
+   "vars": {
+    "ticket": "You billed me after I cancelled my plan, please refund the charge."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "refund"
+    }
+   ]
+  },
+  {
+   "id": "t24",
+   "vars": {
+    "ticket": "Webhook deliveries are timing out since this morning."
+   },
+   "checks": [
+    {
+     "type": "equals",
+     "value": "technical"
+    }
+   ]
+  }
+ ]
+}

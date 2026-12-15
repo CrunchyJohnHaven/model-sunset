@@ -1,0 +1,256 @@
+{
+ "name": "text to SQL",
+ "description": "A common pattern: an internal tool turns a plain-English question into SQLite and runs it. Each answer is checked by running the model's SQL and the reference SQL on the same database and comparing rows. Prompt, schema and questions written by us to match that pattern.",
+ "source": "representative workload written for this test (no third-party code)",
+ "system": "You translate questions into SQLite queries. Schema:\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT, signup_date TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER);\nReturn only one SQL query, with no explanation.",
+ "user": "{{question}}",
+ "params": {
+  "temperature": 0,
+  "max_tokens": 300
+ },
+ "output": "sql",
+ "stripFences": true,
+ "db": "store.sql",
+ "inputs": [
+  {
+   "id": "q01",
+   "vars": {
+    "question": "How many customers are there?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT COUNT(*) FROM customers"
+    }
+   ]
+  },
+  {
+   "id": "q02",
+   "vars": {
+    "question": "List the names of customers who live in Boston."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT name FROM customers WHERE city='Boston'"
+    }
+   ]
+  },
+  {
+   "id": "q03",
+   "vars": {
+    "question": "What is the most expensive product? Return its name."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT name FROM products ORDER BY price DESC LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": "q04",
+   "vars": {
+    "question": "How many orders have status shipped?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT COUNT(*) FROM orders WHERE status='shipped'"
+    }
+   ]
+  },
+  {
+   "id": "q05",
+   "vars": {
+    "question": "What is the average product price?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT AVG(price) FROM products"
+    }
+   ]
+  },
+  {
+   "id": "q06",
+   "vars": {
+    "question": "List each product category with the number of products in it."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT category, COUNT(*) FROM products GROUP BY category"
+    }
+   ]
+  },
+  {
+   "id": "q07",
+   "vars": {
+    "question": "Which customers have never placed an order? Return names."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)"
+    }
+   ]
+  },
+  {
+   "id": "q08",
+   "vars": {
+    "question": "What is the total number of Wool Socks sold across all orders?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT SUM(oi.quantity) FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE p.name='Wool Socks'"
+    }
+   ]
+  },
+  {
+   "id": "q09",
+   "vars": {
+    "question": "For each customer name, how many orders did they place? Include only customers with at least one order."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT c.name, COUNT(o.id) FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id"
+    }
+   ]
+  },
+  {
+   "id": "q10",
+   "vars": {
+    "question": "What is the total revenue (price times quantity) of shipped orders?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT SUM(p.price*oi.quantity) FROM order_items oi JOIN products p ON p.id=oi.product_id JOIN orders o ON o.id=oi.order_id WHERE o.status='shipped'"
+    }
+   ]
+  },
+  {
+   "id": "q11",
+   "vars": {
+    "question": "Which city has the most customers? Return the city."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT city FROM customers GROUP BY city ORDER BY COUNT(*) DESC, city LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": "q12",
+   "vars": {
+    "question": "List the ids of orders placed in March 2026."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT id FROM orders WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'"
+    }
+   ]
+  },
+  {
+   "id": "q13",
+   "vars": {
+    "question": "What is the name of the customer who placed order 7?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT c.name FROM customers c JOIN orders o ON o.customer_id=c.id WHERE o.id=7"
+    }
+   ]
+  },
+  {
+   "id": "q14",
+   "vars": {
+    "question": "How many distinct products have ever been ordered?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT COUNT(DISTINCT product_id) FROM order_items"
+    }
+   ]
+  },
+  {
+   "id": "q15",
+   "vars": {
+    "question": "List product names in the footwear category, cheapest first."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT name FROM products WHERE category='footwear' ORDER BY price"
+    }
+   ]
+  },
+  {
+   "id": "q16",
+   "vars": {
+    "question": "Which customers signed up in 2026? Return names."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT name FROM customers WHERE signup_date LIKE '2026%'"
+    }
+   ]
+  },
+  {
+   "id": "q17",
+   "vars": {
+    "question": "What is the total quantity of items in order 4?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT SUM(quantity) FROM order_items WHERE order_id=4"
+    }
+   ]
+  },
+  {
+   "id": "q18",
+   "vars": {
+    "question": "Which product generated the most revenue across all orders regardless of status? Return its name."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT p.name FROM order_items oi JOIN products p ON p.id=oi.product_id GROUP BY p.id ORDER BY SUM(p.price*oi.quantity) DESC LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": "q19",
+   "vars": {
+    "question": "How many orders are pending?"
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT COUNT(*) FROM orders WHERE status='pending'"
+    }
+   ]
+  },
+  {
+   "id": "q20",
+   "vars": {
+    "question": "List the names of customers from Denver who have a shipped order."
+   },
+   "checks": [
+    {
+     "type": "sql_result",
+     "gold": "SELECT DISTINCT c.name FROM customers c JOIN orders o ON o.customer_id=c.id WHERE c.city='Denver' AND o.status='shipped'"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+name: model-sunset
+description: Warn or fail when code references LLM models that are retired or about to shut down.
+inputs:
+  path:
+    description: Directory to scan
+    default: "."
+  fail-within:
+    description: Fail if any referenced model shuts down within this many days (retired models always fail)
+    default: "30"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "${{ github.action_path }}/bin/model-sunset.mjs" "${{ inputs.path }}" --fail-within "${{ inputs.fail-within }}"
