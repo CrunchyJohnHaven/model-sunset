@@ -211,21 +211,23 @@ export function summarize(results) {
 
 const money = (x) => (x == null ? "n/a" : `$${x.toFixed(4)}`);
 
+export const armLabel = (a) => a.label ?? [a.model, a.mode, a.adapt?.reasoning_effort].filter(Boolean).join(":");
+
 export function formatReport(suite, arms) {
   const lines = [`## ${suite.name}`, "", suite.description ?? "", "", `Source: ${suite.source ?? "n/a"}`, ""];
-  lines.push("| Model | Request | Passed | API errors | p50 latency | p90 latency | Cost for run | Mean reasoning tokens |");
+  lines.push("| Arm | Request | Passed | API errors | p50 latency | p90 latency | Cost for run | Mean reasoning tokens |");
   lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const a of arms) {
     const s = a.summary;
     lines.push(
-      `| ${a.model} | ${a.mode} | ${s.passed}/${s.ran} | ${s.apiErrors} | ${s.p50ms ?? "n/a"} ms | ${s.p90ms ?? "n/a"} ms | ${money(s.costUsd)} | ${Math.round(s.meanReasoningTokens)} |`,
+      `| ${armLabel(a)} | ${a.mode} | ${s.passed}/${s.ran} | ${s.apiErrors} | ${s.p50ms ?? "n/a"} ms | ${s.p90ms ?? "n/a"} ms | ${money(s.costUsd)} | ${Math.round(s.meanReasoningTokens)} |`,
     );
   }
   for (const a of arms) {
-    if (a.summary.firstApiError) lines.push("", `First API error for ${a.model} (${a.mode}): ${a.summary.firstApiError}`);
+    if (a.summary.firstApiError) lines.push("", `First API error for ${armLabel(a)}: ${a.summary.firstApiError}`);
     const fails = a.results.filter((r) => !r.pass && !r.skipped && !r.apiError);
     if (fails.length) {
-      lines.push("", `Failed cases for ${a.model} (${a.mode}):`);
+      lines.push("", `Failed cases for ${armLabel(a)}:`);
       for (const f of fails.slice(0, 10)) lines.push(`- ${f.id}: ${f.failures.join("; ")}`);
       if (fails.length > 10) lines.push(`- and ${fails.length - 10} more`);
     }

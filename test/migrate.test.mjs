@@ -97,5 +97,11 @@ test("runArm grades outputs, records API errors, and stops at the budget", async
   assert.ok(capped.some((r) => r.skipped === "budget"));
   assert.ok(budget.spent < 0.0001);
   const md = formatReport(routing, [{ model: "gpt-6-luna", mode: "as-is", results: [], summary: swapped }]);
-  assert.match(md, /First API error/);
+  assert.match(md, /First API error for gpt-6-luna:as-is/);
+  const two = formatReport(routing, [
+    { model: "gpt-6-luna", mode: "adapted", adapt: {}, results: [], summary: swapped },
+    { model: "gpt-6-luna", mode: "adapted", adapt: { reasoning_effort: "none" }, results: [], summary: swapped },
+  ]);
+  assert.match(two, /\| gpt-6-luna:adapted \|/);
+  assert.match(two, /\| gpt-6-luna:adapted:none \|/);
 });

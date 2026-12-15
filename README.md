@@ -1,4 +1,6 @@
-# model-sunset (working name)
+# model-sunset
+
+**gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini shut down on January 14, 2027.** In our test, swapping in `gpt-6-luna` by name failed on every request, and fixing that one parameter still left a ticket classifier returning empty answers. Read [the guide](guides/2027-01-14-gpt-4o-mini-shutdown.md).
 
 Finds LLM model IDs in a codebase that are retired or scheduled to shut down, with days left,
 the provider's recommended replacement, and every file:line that references them.
